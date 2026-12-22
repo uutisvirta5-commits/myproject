@@ -1,0 +1,6 @@
+{
+  "name": "Calma",
+  "description": "A calm, light, and easy-to-use calculator suite for finance, health, math, and everyday tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

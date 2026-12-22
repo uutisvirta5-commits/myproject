@@ -1,0 +1,21 @@
+{
+  "name": "calculator",
+  "short_name": "calculator",
+  "description": "Over 110 free online calculators for finance, health, math, and everyday tools in 5 languages.",
+  "start_url": "./en",
+  "display": "standalone",
+  "background_color": "#F6F8FC",
+  "theme_color": "#2563A6",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
