@@ -2,32 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ALL_TOOLS } from '../src/shared/catalog.ts';
 import { SUPPORTED_LANGS } from '../src/shared/i18n.ts';
+import { TRUST_PAGES, escapeXml, resolveSiteUrl } from '../src/shared/seo.ts';
 import type { TrustPageId } from '../src/shared/types.ts';
-
-const TRUST_PAGES: TrustPageId[] = ['about', 'privacy', 'terms', 'contact'];
-
-function resolveSiteUrl(): string {
-  const candidates = [
-    process.env.URL,
-    process.env.DEPLOY_PRIME_URL,
-    process.env.APP_URL,
-  ];
-  for (const raw of candidates) {
-    if (raw && /^https?:\/\//i.test(raw) && !raw.includes('MY_APP_URL')) {
-      return raw.replace(/\/+$/, '');
-    }
-  }
-  return 'https://example.com';
-}
-
-function escapeXml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
 
 const base = resolveSiteUrl();
 const today = new Date().toISOString().slice(0, 10);
@@ -50,11 +26,19 @@ const urlEntries = suffixes
   .flatMap((suffix) =>
     SUPPORTED_LANGS.map((lang) => {
       const loc = `${base}/${lang}${suffix}`;
-      const alternates = SUPPORTED_LANGS.map(
-        (alt) =>
-          `    <xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${base}/${alt}${suffix}`)}" />`
-      ).join('\n');
-      const priority = suffix === '' ? '1.0' : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId) ? '0.6' : '0.8';
+      const alternates = [
+        ...SUPPORTED_LANGS.map(
+          (alt) =>
+            `    <xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${base}/${alt}${suffix}`)}" />`
+        ),
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${base}/en${suffix}`)}" />`,
+      ].join('\n');
+      const priority =
+        suffix === ''
+          ? '1.0'
+          : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId)
+          ? '0.6'
+          : '0.8';
       return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`;
     })
   )

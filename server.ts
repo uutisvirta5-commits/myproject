@@ -4,16 +4,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import 'dotenv/config';
 import { createServer as createViteServer } from 'vite';
-import { ALL_TOOLS, getToolBySlug } from './src/shared/catalog.ts';
+import { ALL_TOOLS } from './src/shared/catalog.ts';
+import { SUPPORTED_LANGS, isValidLang } from './src/shared/i18n.ts';
 import {
-  CATEGORY_LABELS,
-  SUPPORTED_LANGS,
-  TRUST_CONTENT,
-  UI,
-  getLangDir,
-  isValidLang,
-  tText,
-} from './src/shared/i18n.ts';
+  TRUST_PAGES,
+  escapeXml,
+  injectSeo,
+  resolveSeoForPath,
+} from './src/shared/seo.ts';
 import type { Lang, TrustPageId } from './src/shared/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -33,8 +31,6 @@ interface StoredContactMessage {
   createdAt: string;
 }
 
-const TRUST_PAGES: TrustPageId[] = ['about', 'privacy', 'terms', 'contact'];
-
 // Simple in-memory per-IP rate limiter for POST /api/contact (5 req / 10 min)
 const rateBuckets = new Map<string, number[]>();
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -50,19 +46,6 @@ function isRateLimited(ip: string): boolean {
   prev.push(now);
   rateBuckets.set(ip, prev);
   return false;
-}
-
-function escapeHtml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function escapeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 function getBaseUrl(req: express.Request): string {
@@ -95,179 +78,6 @@ function saveContactMessage(entry: StoredContactMessage): void {
   fs.writeFileSync(CONTACT_FILE, JSON.stringify(existing.slice(0, 500), null, 2), 'utf-8');
 }
 
-interface ResolvedSeo {
-  lang: Lang;
-  dir: 'ltr' | 'rtl';
-  title: string;
-  description: string;
-  canonicalPath: string;
-  altPathSuffix: string;
-  jsonLd: unknown[];
-}
-
-function resolveSeoForPath(pathname: string, baseUrl: string): ResolvedSeo {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  const segments = clean.split('/').filter(Boolean);
-
-  let lang: Lang = 'en';
-  let rest = segments;
-  if (segments.length > 0 && isValidLang(segments[0])) {
-    lang = segments[0];
-    rest = segments.slice(1);
-  }
-
-  const dir = getLangDir(lang);
-  const strings = UI[lang];
-
-  // Trust page: /:lang/(about|privacy|terms|contact)
-  if (rest.length === 1 && TRUST_PAGES.includes(rest[0] as TrustPageId)) {
-    const pageId = rest[0] as TrustPageId;
-    const content = TRUST_CONTENT[pageId][lang];
-    const suffix = `/${pageId}`;
-    return {
-      lang,
-      dir,
-      title: `${content.title} — calculator`,
-      description: content.description,
-      canonicalPath: `/${lang}${suffix}`,
-      altPathSuffix: suffix,
-      jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': pageId === 'about' ? 'AboutPage' : pageId === 'contact' ? 'ContactPage' : 'WebPage',
-          name: content.title,
-          description: content.description,
-          url: `${baseUrl}/${lang}${suffix}`,
-          inLanguage: lang,
-        },
-      ],
-    };
-  }
-
-  // Calculator tool page: /:lang/:category/:slug
-  if (rest.length === 2) {
-    const tool = getToolBySlug(rest[0], rest[1]);
-    if (tool) {
-      const toolName = tText(tool.name, lang);
-      const toolDesc = tText(tool.description, lang);
-      const catLabel = tText(CATEGORY_LABELS[tool.category].label, lang);
-      const suffix = `/${tool.category}/${tool.slug}`;
-      const jsonLd: unknown[] = [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: toolName,
-          description: toolDesc,
-          applicationCategory: 'UtilitiesApplication',
-          operatingSystem: 'All',
-          inLanguage: lang,
-          url: `${baseUrl}/${lang}${suffix}`,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'calculator', item: `${baseUrl}/${lang}/` },
-            { '@type': 'ListItem', position: 2, name: catLabel, item: `${baseUrl}/${lang}/` },
-            { '@type': 'ListItem', position: 3, name: toolName, item: `${baseUrl}/${lang}${suffix}` },
-          ],
-        },
-      ];
-      if (tool.faqs && tool.faqs.length > 0) {
-        jsonLd.push({
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: tool.faqs.map((faq) => ({
-            '@type': 'Question',
-            name: faq.q,
-            acceptedAnswer: { '@type': 'Answer', text: faq.a },
-          })),
-        });
-      }
-      return {
-        lang,
-        dir,
-        title: `${toolName} — calculator`,
-        description: toolDesc,
-        canonicalPath: `/${lang}${suffix}`,
-        altPathSuffix: suffix,
-        jsonLd,
-      };
-    }
-  }
-
-  // Home page: / or /:lang
-  return {
-    lang,
-    dir,
-    title: strings.seoHomeTitle,
-    description: strings.seoHomeDesc,
-    canonicalPath: `/${lang}`,
-    altPathSuffix: '',
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: 'calculator',
-        url: `${baseUrl}/${lang}`,
-        inLanguage: lang,
-        description: strings.seoHomeDesc,
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: 'calculator',
-        url: baseUrl,
-        logo: `${baseUrl}/icon.jpg`,
-      },
-    ],
-  };
-}
-
-function injectSeo(template: string, seo: ResolvedSeo, baseUrl: string): string {
-  const canonicalUrl = `${baseUrl}${seo.canonicalPath}`;
-  const hreflangLinks = SUPPORTED_LANGS.map(
-    (code) =>
-      `    <link rel="alternate" hreflang="${code}" href="${escapeHtml(`${baseUrl}/${code}${seo.altPathSuffix}`)}" />`
-  ).join('\n');
-  const xDefault = `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${baseUrl}/en${seo.altPathSuffix}`)}" />`;
-  const scripts = seo.jsonLd
-    .map((block) => `    <script type="application/ld+json">${escapeJsonLd(block)}</script>`)
-    .join('\n');
-
-  const injectedBlock = [
-    `    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
-    `    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
-    `    <meta property="og:image" content="${escapeHtml(`${baseUrl}/og-image.jpg`)}" />`,
-    `    <meta property="og:image:width" content="1200" />`,
-    `    <meta property="og:image:height" content="675" />`,
-    `    <meta name="twitter:title" content="${escapeHtml(seo.title)}" />`,
-    `    <meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,
-    `    <meta name="twitter:image" content="${escapeHtml(`${baseUrl}/og-image.jpg`)}" />`,
-    hreflangLinks,
-    xDefault,
-    scripts,
-  ].join('\n');
-
-  return template
-    .replace(/<html\s+lang="[^"]*"(\s+dir="[^"]*")?>/i, `<html lang="${seo.lang}" dir="${seo.dir}">`)
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seo.title)}</title>`)
-    .replace(
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="description" content="${escapeHtml(seo.description)}" />`
-    )
-    .replace(
-      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:title" content="${escapeHtml(seo.title)}" />`
-    )
-    .replace(
-      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:description" content="${escapeHtml(seo.description)}" />`
-    )
-    .replace('<!--SEO_HEAD_PLACEHOLDER-->', injectedBlock);
-}
-
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
@@ -295,12 +105,15 @@ async function startServer() {
       .flatMap((suffix) =>
         SUPPORTED_LANGS.map((lang) => {
           const loc = `${base}/${lang}${suffix}`;
-          const alternates = SUPPORTED_LANGS.map(
-            (alt) =>
-              `    <xhtml:link rel="alternate" hreflang="${alt}" href="${escapeHtml(`${base}/${alt}${suffix}`)}" />`
-          ).join('\n');
+          const alternates = [
+            ...SUPPORTED_LANGS.map(
+              (alt) =>
+                `    <xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${base}/${alt}${suffix}`)}" />`
+            ),
+            `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${base}/en${suffix}`)}" />`,
+          ].join('\n');
           const priority = suffix === '' ? '1.0' : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId) ? '0.6' : '0.8';
-          return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`;
+          return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`;
         })
       )
       .join('\n');

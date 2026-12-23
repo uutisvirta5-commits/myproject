@@ -115,7 +115,10 @@ export default function App() {
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', desc);
     const canon = document.querySelector('link[rel="canonical"]');
-    if (canon) canon.setAttribute('href', `${window.location.origin}${window.location.pathname}`);
+    if (canon) {
+      const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      canon.setAttribute('href', `${window.location.origin}${cleanPath}`);
+    }
   }, [route, lang, strings]);
 
   // Listen to browser back/forward buttons

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "node scripts/generate-seo-files.ts && vite build",
+    "build": "node scripts/generate-seo-files.ts && vite build && node scripts/prerender-seo.ts",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
