@@ -90,44 +90,79 @@ function ContactForm({ lang }: { lang: Lang }) {
     }
 
     setStatus('submitting');
+    const finalSubject = subject.trim() || 'Calculator Website Contact';
+    const payload = {
+      name: trimmedName,
+      email: trimmedEmail,
+      subject: finalSubject,
+      message: trimmedMsg,
+      lang,
+    };
+
     try {
-      const apiRes = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          subject: subject.trim(),
-          message: trimmedMsg,
-          lang,
-        }),
-      });
+      const formspreeEndpoint = (import.meta.env.VITE_FORMSPREE_ENDPOINT || '').trim();
+      const web3FormsKey = (import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
 
-      const contentType = apiRes.headers.get('content-type') || '';
-      const isExpressJson = contentType.includes('application/json');
-
-      if (isExpressJson) {
-        if (!apiRes.ok) {
-          const body = await apiRes.json().catch(() => null);
-          throw new Error(body?.error || c.errorGeneric);
+      if (/^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/i.test(formspreeEndpoint)) {
+        const res = await fetch(formspreeEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          throw new Error(c.errorGeneric);
+        }
+      } else if (web3FormsKey) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            from_name: trimmedName,
+            email: trimmedEmail,
+            subject: finalSubject,
+            message: `${trimmedMsg}\n\n(Lang: ${lang})`,
+            botcheck: '',
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success) {
+          throw new Error(c.errorGeneric);
         }
       } else {
-        // Static hosting (e.g. Netlify): fall back to Netlify Forms submission
-        const formBody = new URLSearchParams({
-          'form-name': 'contact',
-          'bot-field': '',
-          name: trimmedName,
-          email: trimmedEmail,
-          subject: subject.trim(),
-          message: trimmedMsg,
-          lang,
-        });
-        const netlifyRes = await fetch('/', {
+        // Direct zero-config email delivery (works on Netlify, GitHub Pages, and local previews)
+        const res = await fetch('https://formsubmit.co/ajax/uutisvirta5@gmail.com', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: formBody.toString(),
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            _replyto: trimmedEmail,
+            _subject: `[calculator] ${finalSubject}`,
+            _template: 'table',
+            _honey: '',
+            language: lang,
+            message: trimmedMsg,
+          }),
         });
-        if (!netlifyRes.ok) {
+        const data = await res.json().catch(() => null);
+        const msg = String(data?.message || '').toLowerCase();
+        const isOk =
+          res.ok &&
+          (data?.success === true ||
+            data?.success === 'true' ||
+            msg.includes('activation') ||
+            msg.includes('activate'));
+        if (!isOk) {
           throw new Error(c.errorGeneric);
         }
       }
