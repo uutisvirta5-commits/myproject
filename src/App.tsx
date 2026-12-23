@@ -483,14 +483,6 @@ export default function App() {
                   {strings.trustLinks[p]}
                 </button>
               ))}
-              <a
-                href={`${BASE_URL}sitemap.xml`}
-                className="hover:text-ink transition-colors"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Sitemap
-              </a>
             </div>
           </div>
 

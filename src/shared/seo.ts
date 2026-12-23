@@ -280,9 +280,10 @@ export function injectSeo(
   }
 
   if (includeBodyFallback) {
+    out = out.replace(/\s*<noscript>[\s\S]*?<\/noscript>/i, '');
     out = out.replace(
       /<div id="root">[\s\S]*?<\/div>/i,
-      `<div id="root">${seo.bodyHtml}</div>`
+      `<div id="root"></div>\n    <noscript>${seo.bodyHtml}</noscript>`
     );
   }
 
