@@ -115,6 +115,7 @@ function ContactForm({ lang }: { lang: Lang }) {
         // Static hosting (e.g. Netlify): fall back to Netlify Forms submission
         const formBody = new URLSearchParams({
           'form-name': 'contact',
+          'bot-field': '',
           name: trimmedName,
           email: trimmedEmail,
           subject: subject.trim(),
