@@ -8,6 +8,7 @@ import {
   isValidLang,
   tText,
 } from './i18n.ts';
+import { tr } from './translations.ts';
 import type { Lang, TrustPageId } from './types.ts';
 
 export const TRUST_PAGES: TrustPageId[] = ['about', 'privacy', 'terms', 'contact'];
@@ -158,16 +159,16 @@ export function resolveSeoForPath(pathname: string, baseUrl: string): ResolvedSe
           '@type': 'FAQPage',
           mainEntity: tool.faqs.map((faq) => ({
             '@type': 'Question',
-            name: faq.q,
-            acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            name: tr(faq.q, lang),
+            acceptedAnswer: { '@type': 'Answer', text: tr(faq.a, lang) },
           })),
         });
       }
 
       const faqsHtml =
         tool.faqs && tool.faqs.length > 0
-          ? `<section><h2>FAQ</h2>${tool.faqs
-              .map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`)
+          ? `<section><h2>${escapeHtml(strings.faqHeading)}</h2>${tool.faqs
+              .map((f) => `<h3>${escapeHtml(tr(f.q, lang))}</h3><p>${escapeHtml(tr(f.a, lang))}</p>`)
               .join('')}</section>`
           : '';
       const formulaHtml = tool.formula ? `<p>${escapeHtml(tool.formula)}</p>` : '';

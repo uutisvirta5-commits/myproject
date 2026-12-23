@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CatalogTool, Lang } from '../../shared/types';
 import { UI } from '../../shared/i18n';
+import { tr } from '../../shared/translations';
 import { runFormula } from '../../utils/formulaEngine';
 import { NumberField, ResultRow, SelectField, TwoColCalculatorLayout } from '../FormFields';
 
@@ -40,10 +41,10 @@ export function FormulaCalculator({ tool, lang }: FormulaCalculatorProps) {
                   <SelectField
                     key={field.key}
                     id={`${tool.id}-${field.key}`}
-                    label={field.label}
+                    label={tr(field.label, lang)}
                     value={values[field.key] ?? field.defaultValue}
                     onChange={(val) => setValues((prev) => ({ ...prev, [field.key]: val }))}
-                    options={field.options}
+                    options={field.options.map((opt) => ({ value: opt.value, label: tr(opt.label, lang) }))}
                   />
                 );
               }
@@ -51,7 +52,7 @@ export function FormulaCalculator({ tool, lang }: FormulaCalculatorProps) {
                 <NumberField
                   key={field.key}
                   id={`${tool.id}-${field.key}`}
-                  label={field.label}
+                  label={tr(field.label, lang)}
                   value={values[field.key] ?? field.defaultValue}
                   onChange={(val) => setValues((prev) => ({ ...prev, [field.key]: val }))}
                   prefix={field.prefix}
@@ -59,7 +60,7 @@ export function FormulaCalculator({ tool, lang }: FormulaCalculatorProps) {
                   min={field.min !== undefined ? String(field.min) : undefined}
                   max={field.max !== undefined ? String(field.max) : undefined}
                   step={field.step !== undefined ? String(field.step) : 'any'}
-                  hint={field.hint}
+                  hint={field.hint ? tr(field.hint, lang) : undefined}
                 />
               );
             })}
@@ -68,15 +69,15 @@ export function FormulaCalculator({ tool, lang }: FormulaCalculatorProps) {
       }
       results={
         result.error ? (
-          <p className="text-sm text-[#B45309] font-medium py-8">{result.error}</p>
+          <p className="text-sm text-[#B45309] font-medium py-8">{tr(result.error, lang)}</p>
         ) : (
           <>
-            <p className="text-sm text-ink-muted">{result.primaryLabel}</p>
+            <p className="text-sm text-ink-muted">{tr(result.primaryLabel, lang)}</p>
             <p className="mt-1 font-mono text-3xl sm:text-[40px] font-semibold tracking-tight text-ink tabular-nums break-words">
               {result.primaryValue}
             </p>
             {result.primaryNote && (
-              <p className="mt-1.5 text-sm text-ink-muted">{result.primaryNote}</p>
+              <p className="mt-1.5 text-sm text-ink-muted">{tr(result.primaryNote, lang)}</p>
             )}
 
             {result.split && result.split.length > 0 && (
@@ -102,7 +103,7 @@ export function FormulaCalculator({ tool, lang }: FormulaCalculatorProps) {
                         style={{ backgroundColor: s.color }}
                       />
                       <span>
-                        {s.label} · {Math.round((Math.max(0, s.value) / totalSplit) * 100)}%
+                        {tr(s.label, lang)} · {Math.round((Math.max(0, s.value) / totalSplit) * 100)}%
                       </span>
                     </span>
                   ))}
@@ -115,7 +116,7 @@ export function FormulaCalculator({ tool, lang }: FormulaCalculatorProps) {
                 {result.rows.map((row) => (
                   <ResultRow
                     key={row.label}
-                    label={row.label}
+                    label={tr(row.label, lang)}
                     value={row.value}
                     accent={row.accent}
                     muted={row.muted}

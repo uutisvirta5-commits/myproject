@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { CatalogTool, CategoryId, Lang } from '../shared/types';
 import { ALL_TOOLS } from '../shared/catalog';
 import { CATEGORY_LABELS, UI, tText } from '../shared/i18n';
+import { tr } from '../shared/translations';
 import { ScientificCalculator } from './ScientificCalculator';
 import {
   AutoLoanCalculator,
@@ -151,7 +152,7 @@ export function CalculatorWorkspace({
                 {tool.formula}
               </p>
               {tool.formulaNote && (
-                <p className="text-sm text-ink-muted leading-relaxed">{tool.formulaNote}</p>
+                <p className="text-sm text-ink-muted leading-relaxed">{tr(tool.formulaNote, lang)}</p>
               )}
             </div>
           )}
@@ -163,8 +164,8 @@ export function CalculatorWorkspace({
               <div className="divide-y divide-border">
                 {tool.faqs.map((faq) => (
                   <div key={faq.q} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                    <h3 className="text-sm font-medium text-ink">{faq.q}</h3>
-                    <p className="text-sm text-ink-muted leading-relaxed">{faq.a}</p>
+                    <h3 className="text-sm font-medium text-ink">{tr(faq.q, lang)}</h3>
+                    <p className="text-sm text-ink-muted leading-relaxed">{tr(faq.a, lang)}</p>
                   </div>
                 ))}
               </div>
