@@ -4,15 +4,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import 'dotenv/config';
 import { createServer as createViteServer } from 'vite';
-import { ALL_TOOLS } from './src/shared/catalog.ts';
 import { SUPPORTED_LANGS, isValidLang } from './src/shared/i18n.ts';
 import {
-  TRUST_PAGES,
-  escapeXml,
+  buildLangSitemapXml,
+  buildPrioritySitemapXml,
+  buildSitemapIndexXml,
   injectSeo,
   resolveSeoForPath,
 } from './src/shared/seo.ts';
-import type { Lang, TrustPageId } from './src/shared/types.ts';
+import type { Lang } from './src/shared/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -91,44 +91,28 @@ async function startServer() {
       .send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
   });
 
-  // Dynamic multilingual XML sitemap covering all 5 languages × all 114+ tools & trust pages
+  // Lightweight Sitemap Index (points to priority + per-language sitemaps)
   app.get('/sitemap.xml', (req, res) => {
     const base = getBaseUrl(req);
-    const suffixes: string[] = [
-      '',
-      '/sitemap',
-      ...TRUST_PAGES.map((p) => `/${p}`),
-      ...ALL_TOOLS.map((t) => `/${t.category}/${t.slug}`),
-    ];
     const today = new Date().toISOString().slice(0, 10);
-
-    const urlEntries = suffixes
-      .flatMap((suffix) =>
-        SUPPORTED_LANGS.map((lang) => {
-          const loc = `${base}/${lang}${suffix}`;
-          const alternates = [
-            ...SUPPORTED_LANGS.map(
-              (alt) =>
-                `    <xhtml:link rel="alternate" hreflang="${alt}" href="${escapeXml(`${base}/${alt}${suffix}`)}" />`
-            ),
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${base}/en${suffix}`)}" />`,
-          ].join('\n');
-          const priority =
-            suffix === ''
-              ? '1.0'
-              : suffix === '/sitemap'
-              ? '0.7'
-              : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId)
-              ? '0.6'
-              : '0.8';
-          return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`;
-        })
-      )
-      .join('\n');
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>`;
-    res.type('application/xml').send(xml);
+    res.type('application/xml').send(buildSitemapIndexXml(base, today));
   });
+
+  // Priority starter sitemap (~28 key URLs for fast initial Google indexing)
+  app.get('/sitemap-priority.xml', (req, res) => {
+    const base = getBaseUrl(req);
+    const today = new Date().toISOString().slice(0, 10);
+    res.type('application/xml').send(buildPrioritySitemapXml(base, today));
+  });
+
+  // Per-language lightweight sitemaps (120 URLs each)
+  for (const lang of SUPPORTED_LANGS) {
+    app.get(`/sitemap-${lang}.xml`, (req, res) => {
+      const base = getBaseUrl(req);
+      const today = new Date().toISOString().slice(0, 10);
+      res.type('application/xml').send(buildLangSitemapXml(base, lang, today));
+    });
+  }
 
   // Server-backed Contact Us API endpoint
   app.post('/api/contact', (req, res) => {

@@ -25,6 +25,7 @@ export const SITEMAP_COPY: Record<
     xmlHeading: string;
     xmlHint: string;
     xmlLinkLabel: string;
+    priorityLinkLabel: string;
     robotsLinkLabel: string;
     toolsCount: (n: number) => string;
   }
@@ -36,8 +37,9 @@ export const SITEMAP_COPY: Record<
     mainPagesHeading: 'Main pages',
     languagesHeading: 'Languages',
     xmlHeading: 'Search engine files',
-    xmlHint: 'Machine-readable files ready for Google Search Console and Bing Webmaster Tools.',
-    xmlLinkLabel: 'XML Sitemap (sitemap.xml)',
+    xmlHint: 'Split into lightweight XML sitemaps for faster Google Search Console crawling.',
+    xmlLinkLabel: 'Sitemap Index (sitemap.xml)',
+    priorityLinkLabel: 'Priority Starter (sitemap-priority.xml)',
     robotsLinkLabel: 'Robots file (robots.txt)',
     toolsCount: (n) => `${n} calculators`,
   },
@@ -48,8 +50,9 @@ export const SITEMAP_COPY: Record<
     mainPagesHeading: 'Pages principales',
     languagesHeading: 'Langues',
     xmlHeading: 'Fichiers pour moteurs de recherche',
-    xmlHint: 'Fichiers structurés prêts pour Google Search Console et Bing Webmaster Tools.',
-    xmlLinkLabel: 'Sitemap XML (sitemap.xml)',
+    xmlHint: 'Sitemaps XML légers divisés par langue pour une indexation plus rapide.',
+    xmlLinkLabel: 'Index Sitemap (sitemap.xml)',
+    priorityLinkLabel: 'Pages prioritaires (sitemap-priority.xml)',
     robotsLinkLabel: 'Fichier Robots (robots.txt)',
     toolsCount: (n) => `${n} calculatrices`,
   },
@@ -60,8 +63,9 @@ export const SITEMAP_COPY: Record<
     mainPagesHeading: 'Páginas principales',
     languagesHeading: 'Idiomas',
     xmlHeading: 'Archivos para buscadores',
-    xmlHint: 'Archivos listos para Google Search Console y Bing Webmaster Tools.',
-    xmlLinkLabel: 'Sitemap XML (sitemap.xml)',
+    xmlHint: 'Sitemaps XML ligeros divididos por idioma para una indexación más rápida.',
+    xmlLinkLabel: 'Índice Sitemap (sitemap.xml)',
+    priorityLinkLabel: 'Páginas prioritarias (sitemap-priority.xml)',
     robotsLinkLabel: 'Archivo Robots (robots.txt)',
     toolsCount: (n) => `${n} calculadoras`,
   },
@@ -72,8 +76,9 @@ export const SITEMAP_COPY: Record<
     mainPagesHeading: 'Hauptseiten',
     languagesHeading: 'Sprachen',
     xmlHeading: 'Suchmaschinen-Dateien',
-    xmlHint: 'Maschinenlesbare Dateien für Google Search Console und Bing Webmaster Tools.',
-    xmlLinkLabel: 'XML-Sitemap (sitemap.xml)',
+    xmlHint: 'In schlanke Sprach-Sitemaps aufgeteilt für schnelleres Crawling in Google.',
+    xmlLinkLabel: 'Sitemap-Index (sitemap.xml)',
+    priorityLinkLabel: 'Prioritäts-Sitemap (sitemap-priority.xml)',
     robotsLinkLabel: 'Robots-Datei (robots.txt)',
     toolsCount: (n) => `${n} Rechner`,
   },
@@ -84,8 +89,9 @@ export const SITEMAP_COPY: Record<
     mainPagesHeading: 'الصفحات الرئيسية',
     languagesHeading: 'اللغات المتاحة',
     xmlHeading: 'ملفات محركات البحث',
-    xmlHint: 'ملفات جاهزة للإضافة مباشرة في Google Search Console و Bing Webmaster Tools.',
-    xmlLinkLabel: 'خريطة XML (sitemap.xml)',
+    xmlHint: 'خرائط XML خفيفة مقسمة حسب اللغة لتسهيل وتسريع الفهرسة في Google Search Console.',
+    xmlLinkLabel: 'الفهرس الرئيسي (sitemap.xml)',
+    priorityLinkLabel: 'الصفحات المهمة للبداية (sitemap-priority.xml)',
     robotsLinkLabel: 'ملف robots.txt',
     toolsCount: (n) => `${n} حاسبة`,
   },
@@ -206,10 +212,34 @@ export function SitemapPage({
             </li>
             <li>
               <a
-                href={buildHref('/robots.txt')}
+                href={buildHref('/sitemap-priority.xml')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover font-medium transition-colors"
+              >
+                {copy.priorityLinkLabel}
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </a>
+            </li>
+            <li className="flex flex-wrap gap-2 pt-1">
+              {LANGUAGES.map((l) => (
+                <a
+                  key={l.code}
+                  href={buildHref(`/sitemap-${l.code}.xml`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-canvas border border-border text-ink-muted hover:text-accent hover:border-accent-border transition-colors"
+                >
+                  {l.label}.xml
+                </a>
+              ))}
+            </li>
+            <li>
+              <a
+                href={buildHref('/robots.txt')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-accent font-medium transition-colors"
               >
                 {copy.robotsLinkLabel}
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" />

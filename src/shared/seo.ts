@@ -345,3 +345,52 @@ export function injectSeo(
 
   return out;
 }
+
+export function getSitemapFilenames(): string[] {
+  return ['sitemap-priority.xml', ...SUPPORTED_LANGS.map((l) => `sitemap-${l}.xml`)];
+}
+
+function buildUrlEntry(loc: string, lastmod: string, changefreq: string, priority: string): string {
+  return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+}
+
+export function buildSitemapIndexXml(baseUrl: string, today: string): string {
+  const entries = getSitemapFilenames()
+    .map(
+      (file) =>
+        `  <sitemap>\n    <loc>${escapeXml(`${baseUrl}/${file}`)}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>`
+    )
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`;
+}
+
+export function buildPrioritySitemapXml(baseUrl: string, today: string): string {
+  const flagshipTools = ALL_TOOLS.filter((t) => t.custom);
+  const entries = [
+    ...SUPPORTED_LANGS.map((l) => buildUrlEntry(`${baseUrl}/${l}`, today, 'weekly', '1.0')),
+    buildUrlEntry(`${baseUrl}/en/sitemap`, today, 'weekly', '0.7'),
+    ...TRUST_PAGES.map((p) => buildUrlEntry(`${baseUrl}/en/${p}`, today, 'monthly', '0.6')),
+    ...flagshipTools.map((t) =>
+      buildUrlEntry(`${baseUrl}/en/${t.category}/${t.slug}`, today, 'weekly', '0.9')
+    ),
+  ].join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+}
+
+export function buildLangSitemapXml(baseUrl: string, lang: Lang, today: string): string {
+  const entries = [
+    buildUrlEntry(`${baseUrl}/${lang}`, today, 'weekly', '1.0'),
+    buildUrlEntry(`${baseUrl}/${lang}/sitemap`, today, 'weekly', '0.7'),
+    ...TRUST_PAGES.map((p) => buildUrlEntry(`${baseUrl}/${lang}/${p}`, today, 'monthly', '0.6')),
+    ...ALL_TOOLS.map((t) =>
+      buildUrlEntry(
+        `${baseUrl}/${lang}/${t.category}/${t.slug}`,
+        today,
+        'weekly',
+        t.custom ? '0.9' : '0.8'
+      )
+    ),
+  ].join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+}
+
