@@ -4,6 +4,7 @@ import { ALL_TOOLS } from '../shared/catalog';
 import { CATEGORY_LABELS, UI, tText } from '../shared/i18n';
 import { tr } from '../shared/translations';
 import { ScientificCalculator } from './ScientificCalculator';
+import { AdSlot } from './AdSlot';
 import {
   AutoLoanCalculator,
   CompoundInterestCalculator,
@@ -140,6 +141,9 @@ export function CalculatorWorkspace({
         <FormulaCalculator tool={tool} lang={lang} />
       )}
 
+      {/* Google AdSense: Below Calculator */}
+      <AdSlot placement="tool-top" lang={lang} className="mt-10" />
+
       {/* Formula Guide & SEO FAQ */}
       {(tool.formula || (tool.faqs && tool.faqs.length > 0)) && (
         <section className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -173,6 +177,9 @@ export function CalculatorWorkspace({
           )}
         </section>
       )}
+
+      {/* Google AdSense: Above Related Tools */}
+      <AdSlot placement="tool-bottom" lang={lang} className="mt-10" />
 
       {/* Related tools */}
       {related.length > 0 && (

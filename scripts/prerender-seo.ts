@@ -16,6 +16,7 @@ const baseUrl = resolveSiteUrl();
 
 const suffixes: string[] = [
   '',
+  '/sitemap',
   ...TRUST_PAGES.map((p) => `/${p}`),
   ...ALL_TOOLS.map((t) => `/${t.category}/${t.slug}`),
 ];

@@ -1,6 +1,6 @@
-import { Globe } from 'lucide-react';
 import { CategoryId, Lang } from '../shared/types';
-import { CATEGORY_LABELS, LANGUAGES, UI, tText } from '../shared/i18n';
+import { CATEGORY_LABELS, UI, tText } from '../shared/i18n';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 
 interface HeaderProps {
@@ -69,21 +69,7 @@ export function Header({
 
         {/* Zone 3: Language selector + Primary Scientific button */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <label className="relative inline-flex items-center text-ink-muted hover:text-ink">
-            <Globe className="w-3.5 h-3.5 absolute start-2.5 pointer-events-none" />
-            <select
-              aria-label="Language"
-              value={lang}
-              onChange={(e) => onChangeLang(e.target.value as Lang)}
-              className="ps-7 pe-2 py-2 text-xs font-medium bg-canvas border border-border rounded-lg text-ink focus:border-accent focus:outline-none cursor-pointer appearance-none"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <LanguageSwitcher lang={lang} onChangeLang={onChangeLang} />
           <button
             type="button"
             onClick={onOpenScientific}

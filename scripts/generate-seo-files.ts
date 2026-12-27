@@ -18,6 +18,7 @@ fs.writeFileSync(path.resolve(publicDir, 'robots.txt'), robots, 'utf-8');
 
 const suffixes: string[] = [
   '',
+  '/sitemap',
   ...TRUST_PAGES.map((p) => `/${p}`),
   ...ALL_TOOLS.map((t) => `/${t.category}/${t.slug}`),
 ];
@@ -36,6 +37,8 @@ const urlEntries = suffixes
       const priority =
         suffix === ''
           ? '1.0'
+          : suffix === '/sitemap'
+          ? '0.7'
           : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId)
           ? '0.6'
           : '0.8';

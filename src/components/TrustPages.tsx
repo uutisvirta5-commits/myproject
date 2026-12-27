@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Send } from 'lucide-react';
 import { Lang, TrustPageId } from '../shared/types';
 import { TRUST_CONTENT, UI } from '../shared/i18n';
+import { AdSlot } from './AdSlot';
 
 interface TrustPageProps {
   page: TrustPageId;
@@ -57,6 +58,9 @@ export function TrustPage({ page, lang, onGoHome }: TrustPageProps) {
           </section>
         ))}
       </div>
+
+      {/* Google AdSense: Editorial / Trust Page Slot */}
+      <AdSlot placement="trust-mid" lang={lang} className="mt-10" />
 
       {page === 'contact' && <ContactForm lang={lang} />}
     </article>

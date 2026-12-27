@@ -15,6 +15,8 @@ import { Logo } from './components/Logo';
 import { ScientificCalculator } from './components/ScientificCalculator';
 import { CalculatorWorkspace } from './components/CalculatorWorkspace';
 import { TrustPage } from './components/TrustPages';
+import { SITEMAP_COPY, SitemapPage } from './components/SitemapPage';
+import { AdSlot } from './components/AdSlot';
 
 const RECENT_KEY = 'calma_recent_tools_v2';
 const TRUST_PAGES: TrustPageId[] = ['about', 'privacy', 'terms', 'contact'];
@@ -38,7 +40,7 @@ function withBasePath(appPath: string): string {
 
 interface RouteState {
   lang: Lang;
-  view: 'home' | 'tool' | 'trust';
+  view: 'home' | 'tool' | 'trust' | 'sitemap';
   tool?: CatalogTool;
   trustPage?: TrustPageId;
 }
@@ -51,6 +53,10 @@ function parseRoute(pathname: string): RouteState {
   if (segments.length > 0 && isValidLang(segments[0])) {
     lang = segments[0];
     rest = segments.slice(1);
+  }
+
+  if (rest.length === 1 && rest[0] === 'sitemap') {
+    return { lang, view: 'sitemap' };
   }
 
   if (rest.length === 1 && TRUST_PAGES.includes(rest[0] as TrustPageId)) {
@@ -105,6 +111,10 @@ export default function App() {
       const content = TRUST_CONTENT[route.trustPage][lang];
       title = `${content.title} — calculator`;
       desc = content.description;
+    } else if (route.view === 'sitemap') {
+      const sm = SITEMAP_COPY[lang];
+      title = `${sm.title} — calculator`;
+      desc = sm.description;
     }
 
     document.title = title;
@@ -158,6 +168,10 @@ export default function App() {
     navigate(`/${lang}/${page}`, { lang, view: 'trust', trustPage: page });
   };
 
+  const handleOpenSitemap = () => {
+    navigate(`/${lang}/sitemap`, { lang, view: 'sitemap' });
+  };
+
   const handleGoHome = (category: CategoryId | 'all' = 'all') => {
     setActiveCategory(category);
     const alreadyHome = route.view === 'home';
@@ -182,6 +196,11 @@ export default function App() {
         lang: nextLang,
         view: 'trust',
         trustPage: route.trustPage,
+      }, false);
+    } else if (route.view === 'sitemap') {
+      navigate(`/${nextLang}/sitemap`, {
+        lang: nextLang,
+        view: 'sitemap',
       }, false);
     } else {
       navigate(`/${nextLang}`, { lang: nextLang, view: 'home' }, false);
@@ -251,6 +270,14 @@ export default function App() {
             page={route.trustPage}
             lang={lang}
             onGoHome={() => handleGoHome('all')}
+          />
+        ) : route.view === 'sitemap' ? (
+          <SitemapPage
+            lang={lang}
+            onGoHome={handleGoHome}
+            onSelectTool={handleOpenTool}
+            onOpenTrust={handleOpenTrust}
+            onChangeLang={handleChangeLang}
           />
         ) : (
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -326,6 +353,11 @@ export default function App() {
                 />
               </div>
             </section>
+
+            {/* Google AdSense: Home Top Banner */}
+            <div className="pb-10">
+              <AdSlot placement="home-top" lang={lang} />
+            </div>
 
             {/* Recently Used */}
             {recentTools.length > 0 && !searchQuery && (
@@ -409,45 +441,52 @@ export default function App() {
                 </div>
               ) : (
                 <div className="space-y-12">
-                  {groupedByCategory.map((group) => (
-                    <div key={group.id} className="space-y-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-border">
-                        <div>
-                          <h3 className="text-lg font-semibold text-ink">
-                            {tText(group.meta.label, lang)}
-                          </h3>
-                          <p className="text-xs text-ink-soft mt-0.5">
-                            {tText(group.meta.description, lang)}
-                          </p>
+                  {groupedByCategory.map((group, groupIndex) => (
+                    <div key={group.id} className="space-y-12">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-border">
+                          <div>
+                            <h3 className="text-lg font-semibold text-ink">
+                              {tText(group.meta.label, lang)}
+                            </h3>
+                            <p className="text-xs text-ink-soft mt-0.5">
+                              {tText(group.meta.description, lang)}
+                            </p>
+                          </div>
+                          <span className="text-xs font-mono text-ink-soft tabular-nums">
+                            {group.tools.length}
+                          </span>
                         </div>
-                        <span className="text-xs font-mono text-ink-soft tabular-nums">
-                          {group.tools.length}
-                        </span>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                          {group.tools.map((tool) => (
+                            <button
+                              key={tool.id}
+                              type="button"
+                              onClick={() => handleOpenTool(tool)}
+                              className="group text-start bg-surface border border-border hover:border-accent-border rounded-2xl p-5 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-3"
+                            >
+                              <div className="space-y-1.5">
+                                <h4 className="text-[15px] font-semibold tracking-tight text-ink group-hover:text-accent transition-colors">
+                                  {tText(tool.name, lang)}
+                                </h4>
+                                <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
+                                  {tText(tool.description, lang)}
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-soft group-hover:text-accent transition-colors">
+                                {strings.openBtn}
+                                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-150 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                        {group.tools.map((tool) => (
-                          <button
-                            key={tool.id}
-                            type="button"
-                            onClick={() => handleOpenTool(tool)}
-                            className="group text-start bg-surface border border-border hover:border-accent-border rounded-2xl p-5 transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-3"
-                          >
-                            <div className="space-y-1.5">
-                              <h4 className="text-[15px] font-semibold tracking-tight text-ink group-hover:text-accent transition-colors">
-                                {tText(tool.name, lang)}
-                              </h4>
-                              <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
-                                {tText(tool.description, lang)}
-                              </p>
-                            </div>
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-soft group-hover:text-accent transition-colors">
-                              {strings.openBtn}
-                              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-150 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
+                      {((groupedByCategory.length >= 2 && groupIndex === 1) ||
+                        (groupedByCategory.length === 1 && groupIndex === 0)) && (
+                        <AdSlot placement="home-mid" lang={lang} />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -483,6 +522,13 @@ export default function App() {
                   {strings.trustLinks[p]}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={handleOpenSitemap}
+                className="hover:text-ink transition-colors cursor-pointer"
+              >
+                {SITEMAP_COPY[lang].navLabel}
+              </button>
             </div>
           </div>
 

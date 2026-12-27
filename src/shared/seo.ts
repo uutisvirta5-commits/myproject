@@ -13,6 +13,29 @@ import type { Lang, TrustPageId } from './types.ts';
 
 export const TRUST_PAGES: TrustPageId[] = ['about', 'privacy', 'terms', 'contact'];
 
+const SITEMAP_SEO_META: Record<Lang, { title: string; description: string }> = {
+  en: {
+    title: 'Sitemap',
+    description: 'Browse every page, language version, and free online calculator available on calculator.',
+  },
+  fr: {
+    title: 'Plan du site',
+    description: 'Parcourez toutes les pages, langues et calculatrices gratuites disponibles sur calculator.',
+  },
+  es: {
+    title: 'Mapa del sitio',
+    description: 'Explora todas las páginas, idiomas y calculadoras en línea gratuitas disponibles en calculator.',
+  },
+  de: {
+    title: 'Sitemap',
+    description: 'Alle Seiten, Sprachversionen und kostenlosen Online-Rechner von calculator auf einen Blick.',
+  },
+  ar: {
+    title: 'خريطة الموقع',
+    description: 'تصفح جميع الصفحات واللغات وجميع الآلات الحاسبة المجانية المتوفرة على calculator.',
+  },
+};
+
 const OG_LOCALE_MAP: Record<Lang, string> = {
   en: 'en_US',
   fr: 'fr_FR',
@@ -81,6 +104,39 @@ export function resolveSeoForPath(pathname: string, baseUrl: string): ResolvedSe
 
   const dir = getLangDir(lang);
   const strings = UI[lang];
+
+  // HTML Sitemap page: /:lang/sitemap
+  if (rest.length === 1 && rest[0] === 'sitemap') {
+    const meta = SITEMAP_SEO_META[lang];
+    const toolLinks = ALL_TOOLS.map(
+      (t) =>
+        `<li><a href="${escapeHtml(`${baseUrl}/${lang}/${t.category}/${t.slug}`)}">${escapeHtml(tText(t.name, lang))}</a></li>`
+    ).join('');
+    const trustLinks = TRUST_PAGES.map(
+      (p) =>
+        `<li><a href="${escapeHtml(`${baseUrl}/${lang}/${p}`)}">${escapeHtml(strings.trustLinks[p])}</a></li>`
+    ).join('');
+
+    return {
+      lang,
+      dir,
+      title: `${meta.title} — calculator`,
+      description: meta.description,
+      canonicalPath: `/${lang}/sitemap`,
+      altPathSuffix: '/sitemap',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: meta.title,
+          description: meta.description,
+          url: `${baseUrl}/${lang}/sitemap`,
+          inLanguage: lang,
+        },
+      ],
+      bodyHtml: `<main><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p><ul>${trustLinks}</ul><ul>${toolLinks}</ul><p><a href="${escapeHtml(`${baseUrl}/sitemap.xml`)}">XML Sitemap</a></p></main>`,
+    };
+  }
 
   // Trust page: /:lang/(about|privacy|terms|contact)
   if (rest.length === 1 && TRUST_PAGES.includes(rest[0] as TrustPageId)) {
@@ -220,7 +276,7 @@ export function resolveSeoForPath(pathname: string, baseUrl: string): ResolvedSe
         logo: `${baseUrl}/icon.jpg`,
       },
     ],
-    bodyHtml: `<main><h1>${escapeHtml(strings.heroTitle)}</h1><p>${escapeHtml(strings.heroSubtitle)}</p><ul>${toolLinks}</ul><nav><ul>${trustLinks}</ul></nav></main>`,
+    bodyHtml: `<main><h1>${escapeHtml(strings.heroTitle)}</h1><p>${escapeHtml(strings.heroSubtitle)}</p><ul>${toolLinks}</ul><nav><ul>${trustLinks}<li><a href="${escapeHtml(`${baseUrl}/${lang}/sitemap`)}">${escapeHtml(SITEMAP_SEO_META[lang].title)}</a></li></ul></nav></main>`,
   };
 }
 

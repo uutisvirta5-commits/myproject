@@ -96,6 +96,7 @@ async function startServer() {
     const base = getBaseUrl(req);
     const suffixes: string[] = [
       '',
+      '/sitemap',
       ...TRUST_PAGES.map((p) => `/${p}`),
       ...ALL_TOOLS.map((t) => `/${t.category}/${t.slug}`),
     ];
@@ -112,7 +113,14 @@ async function startServer() {
             ),
             `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${base}/en${suffix}`)}" />`,
           ].join('\n');
-          const priority = suffix === '' ? '1.0' : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId) ? '0.6' : '0.8';
+          const priority =
+            suffix === ''
+              ? '1.0'
+              : suffix === '/sitemap'
+              ? '0.7'
+              : TRUST_PAGES.includes(suffix.slice(1) as TrustPageId)
+              ? '0.6'
+              : '0.8';
           return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n${alternates}\n  </url>`;
         })
       )
