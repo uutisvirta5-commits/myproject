@@ -414,7 +414,7 @@ export function resolveSeoForPath(pathname: string, baseUrl: string): ResolvedSe
       },
       buildOrganizationSchema(baseUrl),
     ],
-    bodyHtml: `<main><h1>${escapeHtml(strings.heroTitle)}</h1><p>${escapeHtml(strings.heroSubtitle)}</p><ul>${toolLinks}</ul><nav><ul>${trustLinks}<li><a href="${escapeHtml(`${baseUrl}/${lang}/sitemap`)}">${escapeHtml(SITEMAP_SEO_META[lang].title)}</a></li></ul></nav></main>`,
+    bodyHtml: `<main><h1>${escapeHtml(strings.heroTitle)}</h1><p>${escapeHtml(strings.heroSubtitle)}</p><ul>${toolLinks}</ul><nav><ul>${trustLinks}</ul></nav></main>`,
   };
 }
 
