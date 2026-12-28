@@ -72,7 +72,7 @@ function getBaseUrl(req: express.Request): string {
     const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
     return `${proto}://${host}`;
   }
-  return 'https://calculeonline.netlify.app';
+  return 'https://www.calcplusonline.com';
 }
 
 function saveContactMessage(entry: StoredContactMessage): void {

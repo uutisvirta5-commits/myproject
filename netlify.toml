@@ -4,7 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  APP_URL = "https://calculeonline.netlify.app"
+  APP_URL = "https://www.calcplusonline.com"
 
 [[redirects]]
   from = "/*"

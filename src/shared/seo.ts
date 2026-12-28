@@ -151,7 +151,7 @@ const OG_LOCALE_MAP: Record<Lang, string> = {
   ar: 'ar_AR',
 };
 
-export const DEFAULT_SITE_URL = 'https://calculeonline.netlify.app';
+export const DEFAULT_SITE_URL = 'https://www.calcplusonline.com';
 
 export function resolveSiteUrl(): string {
   const candidates = [
