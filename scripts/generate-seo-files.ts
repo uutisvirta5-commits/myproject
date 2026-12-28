@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SUPPORTED_LANGS } from '../src/shared/i18n.ts';
 import {
+  buildAllUrlsTxt,
   buildLangSitemapXml,
   buildPrioritySitemapXml,
   buildSitemapIndexXml,
   resolveSiteUrl,
 } from '../src/shared/seo.ts';
+import { buildSeoIndexPdfString } from '../src/shared/seoPdf.ts';
 
 const base = resolveSiteUrl();
 const today = new Date().toISOString().slice(0, 10);
@@ -42,6 +44,17 @@ for (const lang of SUPPORTED_LANGS) {
   );
 }
 
+// Write plain text list of all 600 URLs grouped by language
+fs.writeFileSync(
+  path.resolve(publicDir, 'all-urls.txt'),
+  buildAllUrlsTxt(base),
+  'utf-8'
+);
+
+// Write downloadable clickable PDF checklist of all 600 URLs
+const pdfContent = buildSeoIndexPdfString(base, today);
+fs.writeFileSync(path.resolve(publicDir, 'calculator-seo-index.pdf'), pdfContent, 'latin1');
+
 console.log(
-  `Generated robots.txt, sitemap.xml index, sitemap-priority.xml, and ${SUPPORTED_LANGS.length} per-language sitemaps for ${base}`
+  `Generated robots.txt, sitemap index, priority + ${SUPPORTED_LANGS.length} lang sitemaps, all-urls.txt, and calculator-seo-index.pdf for ${base}`
 );

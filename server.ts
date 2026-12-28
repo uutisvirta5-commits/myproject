@@ -6,12 +6,14 @@ import 'dotenv/config';
 import { createServer as createViteServer } from 'vite';
 import { SUPPORTED_LANGS, isValidLang } from './src/shared/i18n.ts';
 import {
+  buildAllUrlsTxt,
   buildLangSitemapXml,
   buildPrioritySitemapXml,
   buildSitemapIndexXml,
   injectSeo,
   resolveSeoForPath,
 } from './src/shared/seo.ts';
+import { buildSeoIndexPdfString } from './src/shared/seoPdf.ts';
 import type { Lang } from './src/shared/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -49,13 +51,28 @@ function isRateLimited(ip: string): boolean {
 }
 
 function getBaseUrl(req: express.Request): string {
-  const envUrl = process.env.APP_URL;
-  if (envUrl && /^https?:\/\//i.test(envUrl) && !envUrl.includes('MY_APP_URL')) {
+  const envUrl = process.env.URL || process.env.DEPLOY_PRIME_URL || process.env.APP_URL;
+  if (
+    envUrl &&
+    /^https?:\/\//i.test(envUrl) &&
+    !envUrl.includes('MY_APP_URL') &&
+    !envUrl.includes('ais-dev-') &&
+    !envUrl.includes('ais-pre-')
+  ) {
     return envUrl.replace(/\/+$/, '');
   }
-  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`).split(',')[0].trim();
-  return `${proto}://${host}`;
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  if (
+    host &&
+    !host.startsWith('localhost') &&
+    !host.startsWith('127.0.0.1') &&
+    !host.includes('ais-dev-') &&
+    !host.includes('ais-pre-')
+  ) {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+    return `${proto}://${host}`;
+  }
+  return 'https://calculeonline.netlify.app';
 }
 
 function saveContactMessage(entry: StoredContactMessage): void {
@@ -113,6 +130,22 @@ async function startServer() {
       res.type('application/xml').send(buildLangSitemapXml(base, lang, today));
     });
   }
+
+  // Direct downloadable clickable PDF of all 600 URLs for manual Google Search Console indexing
+  app.get('/calculator-seo-index.pdf', (req, res) => {
+    const base = getBaseUrl(req);
+    const today = new Date().toISOString().slice(0, 10);
+    const pdfBuf = Buffer.from(buildSeoIndexPdfString(base, today), 'latin1');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="calculator-seo-index.pdf"');
+    res.send(pdfBuf);
+  });
+
+  // Plain text file containing all 600 URLs grouped by language
+  app.get('/all-urls.txt', (req, res) => {
+    const base = getBaseUrl(req);
+    res.type('text/plain; charset=utf-8').send(buildAllUrlsTxt(base));
+  });
 
   // Server-backed Contact Us API endpoint
   app.post('/api/contact', (req, res) => {

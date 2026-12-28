@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://ais-dev-vh3islsqkwgp6fgnoxx4ep-40385072058.europe-west1.run.app/sitemap-priority.xml</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://calculeonline.netlify.app/sitemap-priority.xml</loc>
+    <lastmod>2026-12-28</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://ais-dev-vh3islsqkwgp6fgnoxx4ep-40385072058.europe-west1.run.app/sitemap-en.xml</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://calculeonline.netlify.app/sitemap-en.xml</loc>
+    <lastmod>2026-12-28</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://ais-dev-vh3islsqkwgp6fgnoxx4ep-40385072058.europe-west1.run.app/sitemap-fr.xml</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://calculeonline.netlify.app/sitemap-fr.xml</loc>
+    <lastmod>2026-12-28</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://ais-dev-vh3islsqkwgp6fgnoxx4ep-40385072058.europe-west1.run.app/sitemap-es.xml</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://calculeonline.netlify.app/sitemap-es.xml</loc>
+    <lastmod>2026-12-28</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://ais-dev-vh3islsqkwgp6fgnoxx4ep-40385072058.europe-west1.run.app/sitemap-de.xml</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://calculeonline.netlify.app/sitemap-de.xml</loc>
+    <lastmod>2026-12-28</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://ais-dev-vh3islsqkwgp6fgnoxx4ep-40385072058.europe-west1.run.app/sitemap-ar.xml</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://calculeonline.netlify.app/sitemap-ar.xml</loc>
+    <lastmod>2026-12-28</lastmod>
   </sitemap>
 </sitemapindex>

@@ -132,4 +132,20 @@
   animation: langAttractGlobe 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+@media print {
+  header,
+  footer,
+  aside[data-ad-placement],
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  a {
+    text-decoration: none !important;
+  }
+}
+
+
 

@@ -4,6 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  APP_URL = "https://calculeonline.netlify.app"
 
 [[redirects]]
   from = "/*"
@@ -34,5 +35,16 @@
 
 [[headers]]
   for = "/robots.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/calculator-seo-index.pdf"
+  [headers.values]
+    Content-Type = "application/pdf"
+    Content-Disposition = "attachment; filename=\"calculator-seo-index.pdf\""
+
+[[headers]]
+  for = "/all-urls.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"

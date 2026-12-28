@@ -15,8 +15,15 @@ import { Logo } from './components/Logo';
 import { ScientificCalculator } from './components/ScientificCalculator';
 import { CalculatorWorkspace } from './components/CalculatorWorkspace';
 import { TrustPage } from './components/TrustPages';
-import { SITEMAP_COPY, SitemapPage } from './components/SitemapPage';
+import { SitemapPage } from './components/SitemapPage';
 import { AdSlot } from './components/AdSlot';
+import {
+  HOME_SEO_META,
+  SITEMAP_SEO_META,
+  buildToolSeoDescription,
+  buildToolSeoTitle,
+  buildTrustSeoTitle,
+} from './shared/seo';
 
 const RECENT_KEY = 'calma_recent_tools_v2';
 const TRUST_PAGES: TrustPageId[] = ['about', 'privacy', 'terms', 'contact'];
@@ -101,19 +108,19 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = getLangDir(lang);
 
-    let title = strings.seoHomeTitle;
-    let desc = strings.seoHomeDesc;
+    let title = HOME_SEO_META[lang].title;
+    let desc = HOME_SEO_META[lang].description;
 
     if (route.view === 'tool' && route.tool) {
-      title = `${tText(route.tool.name, lang)} — calculator`;
-      desc = tText(route.tool.description, lang);
+      title = buildToolSeoTitle(route.tool, lang);
+      desc = buildToolSeoDescription(route.tool, lang);
     } else if (route.view === 'trust' && route.trustPage) {
       const content = TRUST_CONTENT[route.trustPage][lang];
-      title = `${content.title} — calculator`;
+      title = buildTrustSeoTitle(route.trustPage, lang);
       desc = content.description;
     } else if (route.view === 'sitemap') {
-      const sm = SITEMAP_COPY[lang];
-      title = `${sm.title} — calculator`;
+      const sm = SITEMAP_SEO_META[lang];
+      title = sm.title;
       desc = sm.description;
     }
 
@@ -166,10 +173,6 @@ export default function App() {
 
   const handleOpenTrust = (page: TrustPageId) => {
     navigate(`/${lang}/${page}`, { lang, view: 'trust', trustPage: page });
-  };
-
-  const handleOpenSitemap = () => {
-    navigate(`/${lang}/sitemap`, { lang, view: 'sitemap' });
   };
 
   const handleGoHome = (category: CategoryId | 'all' = 'all') => {
@@ -522,13 +525,6 @@ export default function App() {
                   {strings.trustLinks[p]}
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={handleOpenSitemap}
-                className="hover:text-ink transition-colors cursor-pointer"
-              >
-                {SITEMAP_COPY[lang].navLabel}
-              </button>
             </div>
           </div>
 
